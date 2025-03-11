@@ -1,0 +1,97 @@
+<!-- popup.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>LinkedIn Message Organizer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>LinkedIn Message Organizer</h1>
+    
+    <div class="settings-section">
+      <h2>API Settings</h2>
+      <div class="api-selector">
+        <label>
+          <input type="radio" name="api-provider" value="openai" checked> OpenAI
+        </label>
+        <label>
+          <input type="radio" name="api-provider" value="claude"> Claude
+        </label>
+      </div>
+      
+      <div class="api-key-section">
+        <label for="api-key">API Key:</label>
+        <input type="password" id="api-key" placeholder="Enter your API key">
+        <p class="info-text">Your API key is stored locally on your device</p>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <h2>Message Categorization</h2>
+      <div class="categories">
+        <div class="category">
+          <span class="category-color high"></span>
+          <span class="category-name">High Priority</span>
+          <div class="category-settings">
+            <label><input type="checkbox" checked> Job Applications</label>
+            <label><input type="checkbox" checked> Messages with Attachments</label>
+          </div>
+        </div>
+        
+        <div class="category">
+          <span class="category-color medium"></span>
+          <span class="category-name">Medium Priority</span>
+          <div class="category-settings">
+            <label><input type="checkbox" checked> Network Requests</label>
+            <label><input type="checkbox" checked> Personal Messages</label>
+          </div>
+        </div>
+        
+        <div class="category">
+          <span class="category-color low"></span>
+          <span class="category-name">Low Priority</span>
+          <div class="category-settings">
+            <label><input type="checkbox" checked> Sales Messages</label>
+            <label><input type="checkbox" checked> Generic Greetings</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <h2>Auto-Moderation</h2>
+      <div class="auto-settings">
+        <label><input type="checkbox" id="auto-archive-sales"> Auto-archive sales messages</label>
+        <label><input type="checkbox" id="auto-tag"> Auto-tag messages by category</label>
+        <label><input type="checkbox" id="notify-priority"> Notify for high-priority messages</label>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <h2>Connection Management</h2>
+      <div class="spam-settings">
+        <label>Identify spam senders:
+          <select id="spam-threshold">
+            <option value="2">After 2 sales messages</option>
+            <option value="3" selected>After 3 sales messages</option>
+            <option value="5">After 5 sales messages</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="auto-remove-spam"> Auto-remove spam connections</label>
+        <p class="warning-text">This will automatically remove connections identified as spam senders</p>
+      </div>
+    </div>
+    
+    <div class="action-buttons">
+      <button id="save-settings" class="primary-btn">Save Settings</button>
+      <button id="scan-messages" class="secondary-btn">Scan Messages</button>
+    </div>
+    
+    <div class="status-section">
+      <p id="status-text">Ready to organize your LinkedIn messages</p>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
