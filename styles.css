@@ -1,0 +1,114 @@
+.lmo-sidebar {
+    position: fixed;
+    left: 0;
+    top: 52px;
+    width: 200px;
+    height: calc(100vh - 52px);
+    background-color: white;
+    border-right: 1px solid #e0e0e0;
+    z-index: 1000;
+    padding: 10px;
+    overflow-y: auto;
+  }
+  
+  .lmo-header {
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  
+  .lmo-header h3 {
+    margin: 0;
+    color: #0077B5;
+    font-size: 16px;
+  }
+  
+  .lmo-filters {
+    margin-bottom: 15px;
+  }
+  
+  .lmo-filter-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 5px;
+  }
+  
+  .lmo-filter-item:hover {
+    background-color: #f5f5f5;
+  }
+  
+  .lmo-filter-item.active {
+    background-color: #e6f7ff;
+  }
+  
+  .lmo-filter-icon {
+    margin-right: 8px;
+    font-size: 14px;
+  }
+  
+  .lmo-filter-text {
+    flex-grow: 1;
+    font-size: 14px;
+  }
+  
+  .lmo-count {
+    background-color: #f5f5f5;
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-size: 12px;
+    color: #666;
+  }
+  
+  .lmo-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+  }
+  
+  .lmo-btn {
+    background-color: #0077B5;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  
+  .lmo-status {
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    padding: 8px;
+    border-top: 1px solid #e0e0e0;
+  }
+  
+  .lmo-priority-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  
+  .lmo-priority-high {
+    background-color: #4CAF50;
+  }
+  
+  .lmo-priority-medium {
+    background-color: #FFC107;
+  }
+  
+  .lmo-priority-low {
+    background-color: #F44336;
+  }
+  
+  /* Adjusting LinkedIn's message container to make room for our sidebar here */
+  .msg-conversations-container {
+    margin-left: 220px !important;
+    width: calc(100% - 220px) !important;
+  }
