@@ -35,6 +35,8 @@ LinkedIn Message Organizer is a Chrome extension that automatically categorizes 
 - Google Chrome browser
 - LinkedIn account
 
+Note: This extension would be on the Chrome Web Store, but Google charges ₹417 ($5.00) for developer registration, and my wallet currently thinks that's a luxury expense. Until my financial planning catches up with my technical skills, please follow the manual installation guide in SETUP.md.
+
 ## Installation
 See [SETUP.md](SETUP.md) for installation instructions.
 
