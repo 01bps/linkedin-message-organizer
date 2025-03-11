@@ -1,26 +1,26 @@
 {
-    "manifest_version": 3,
-    "name": "LinkedIn Message Organizer",
-    "version": "1.0",
-    "description": "Prioritize and organize LinkedIn messages automatically",
-    "permissions": ["storage", "tabs", "scripting"],
-    "host_permissions": ["https://www.linkedin.com/*"],
-    "action": {
-      "default_popup": "popup.html",
-      "default_icon": {
-        "16": "images/icon16.png",
-        "48": "images/icon48.png",
-        "128": "images/icon128.png"
-      }
-    },
-    "content_scripts": [
-      {
-        "matches": ["https://www.linkedin.com/messaging/*"],
-        "js": ["content.js"],
-        "css": ["styles.css"]
-      }
-    ],
-    "background": {
-      "service_worker": "background.js"
+  "manifest_version": 3,
+  "name": "LinkedIn Message Organizer",
+  "version": "1.0",
+  "description": "Prioritize and organize LinkedIn messages automatically",
+  "permissions": ["storage", "tabs", "scripting"],
+  "host_permissions": ["https://www.linkedin.com/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "images/icon16.png",
+      "48": "images/icon48.png",
+      "128": "images/icon128.png"
     }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/messaging/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"]
+    }
+  ],
+  "background": {
+    "service_worker": "background.js"
   }
+}

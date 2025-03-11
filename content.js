@@ -1,24 +1,28 @@
 // Global variables
-let apiKey = '';
-let apiProvider = 'openai';
 let settings = {};
 
 // Initialize when the page loads
 function initialize() {
   console.log('LinkedIn Message Organizer initialized');
   loadSettings();
-  injectUI();
-  setupMessageObserver();
+  
+  // Use a retry mechanism for the UI injection
+  tryInjectUI();
+  
+  // Set up message listener for popup commands
+  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.action === 'scanMessages') {
+      scanMessages();
+    }
+    return false;
+  });
 }
 
 // Load user settings from storage
 function loadSettings() {
-  chrome.storage.local.get(['apiKey', 'apiProvider', 'settings'], function(result) {
-    apiKey = result.apiKey || '';
-    apiProvider = result.apiProvider || 'openai';
+  chrome.storage.local.get(['settings'], function(result) {
     settings = result.settings || getDefaultSettings();
-    
-    console.log('Settings loaded:', apiProvider);
+    console.log('Settings loaded');
   });
 }
 
@@ -47,15 +51,28 @@ function getDefaultSettings() {
   };
 }
 
-// Inject our custom UI into LinkedIn's messaging interface
-function injectUI() {
-  const messagesContainer = document.querySelector('.msg-conversations-container');
-  if (!messagesContainer) {
-    console.log('Messages container not found, trying again in 1s');
-    setTimeout(injectUI, 1000);
+// Try to inject UI with retries
+function tryInjectUI(attempt = 1) {
+  const maxAttempts = 10;
+  
+  if (attempt > maxAttempts) {
+    console.log('Failed to inject UI after multiple attempts');
     return;
   }
   
+  const messagesContainer = document.querySelector('.msg-conversations-container');
+  if (!messagesContainer) {
+    console.log(`Messages container not found, trying again in 1s (attempt ${attempt}/${maxAttempts})`);
+    setTimeout(() => tryInjectUI(attempt + 1), 1000);
+    return;
+  }
+  
+  injectUI(messagesContainer);
+  setupMessageObserver();
+}
+
+// Inject our custom UI into LinkedIn's messaging interface
+function injectUI(messagesContainer) {
   // Create our sidebar
   const sidebar = document.createElement('div');
   sidebar.className = 'lmo-sidebar';
@@ -123,6 +140,11 @@ function injectUI() {
       this.classList.add('active');
     });
   });
+
+  // Initial scan of messages if autoTag is enabled
+  if (settings.autoTag) {
+    setTimeout(scanMessages, 1500); // Give the page a moment to fully load
+  }
 }
 
 // Get the total number of messages
@@ -148,16 +170,25 @@ function setupMessageObserver() {
         // If auto-tagging is enabled, analyze new messages
         if (settings.autoTag) {
           const newCards = Array.from(mutation.addedNodes).filter(
-            node => node.nodeType === 1 && node.classList.contains('msg-conversation-card')
+            node => node.nodeType === 1 && 
+            (node.classList.contains('msg-conversation-card') || 
+             node.querySelector('.msg-conversation-card'))
           );
           
-          newCards.forEach(card => analyzeConversation(card));
+          newCards.forEach(card => {
+            // If we found a container, look for the card inside
+            if (!card.classList.contains('msg-conversation-card')) {
+              card = card.querySelector('.msg-conversation-card');
+              if (!card) return;
+            }
+            analyzeConversation(card);
+          });
         }
       }
     });
   });
   
-  observer.observe(conversationList, { childList: true, subtree: false });
+  observer.observe(conversationList, { childList: true, subtree: true });
 }
 
 // Scan all messages and categorize them
@@ -167,17 +198,17 @@ async function scanMessages() {
   const conversations = document.querySelectorAll('.msg-conversation-card');
   updateStatus(`Found ${conversations.length} conversations to analyze`);
   
-  // Check if API key is available
-  if (!apiKey) {
-    updateStatus('Error: API key not set. Please update in settings.');
-    return;
-  }
-  
   // Process conversations in batches to avoid overloading
   const batchSize = 5;
   for (let i = 0; i < conversations.length; i += batchSize) {
     const batch = Array.from(conversations).slice(i, i + batchSize);
+    
+    // Process all conversations in the batch
     await Promise.all(batch.map(card => analyzeConversation(card)));
+    
+    // Add a small delay to avoid overwhelming the browser
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
     updateStatus(`Analyzed ${Math.min(i + batchSize, conversations.length)} of ${conversations.length} conversations`);
   }
   
@@ -188,19 +219,25 @@ async function scanMessages() {
 // Analyze a single conversation
 async function analyzeConversation(card) {
   try {
+    // Check if the card already has a priority tag and return early if it does
+    if (card.hasAttribute('data-lmo-priority') && card.querySelector('.lmo-priority-indicator')) {
+      return {
+        priority: card.getAttribute('data-lmo-priority'),
+        type: card.getAttribute('data-lmo-type')
+      };
+    }
+    
     // Get the conversation data
     const nameElement = card.querySelector('.msg-conversation-card__participant-names');
     const previewElement = card.querySelector('.msg-conversation-card__message-snippet');
     
-    if (!nameElement || !previewElement) return;
+    if (!nameElement || !previewElement) {
+      console.log('Could not find name or preview element');
+      return { priority: 'medium', type: 'unknown' };
+    }
     
     const name = nameElement.textContent.trim();
     const preview = previewElement.textContent.trim();
-    
-    // Check if the card already has a priority tag
-    if (card.hasAttribute('data-lmo-priority')) {
-      return;
-    }
     
     // Prepare data for analysis
     const conversationData = {
@@ -209,15 +246,41 @@ async function analyzeConversation(card) {
       hasAttachments: card.querySelector('.msg-conversation-card__message-attachment-icon') !== null
     };
     
-    // Analyze the conversation
-    const category = await categorizeConversation(conversationData);
+    // Analyze the conversation locally
+    let category;
+    
+    try {
+      // Try using the background script for analysis
+      category = await new Promise((resolve) => {
+        chrome.runtime.sendMessage(
+          { action: 'analyzeMessage', data: { message: conversationData } },
+          (response) => {
+            if (response) {
+              resolve(response);
+            } else {
+              console.log('Using local categorization due to error:', chrome.runtime.lastError);
+              resolve(localCategorizeConversation(conversationData));
+            }
+          }
+        );
+      });
+    } catch (error) {
+      console.log('Error communicating with background script, using local categorization');
+      category = localCategorizeConversation(conversationData);
+    }
     
     // Apply tag to the conversation card
     card.setAttribute('data-lmo-priority', category.priority);
     card.setAttribute('data-lmo-type', category.type);
     
+    // Remove existing indicator if present
+    const existingIndicator = card.querySelector('.lmo-priority-indicator');
+    if (existingIndicator) {
+      existingIndicator.remove();
+    }
+    
     // Add visual indicator
-    let priorityDot = document.createElement('div');
+    const priorityDot = document.createElement('div');
     priorityDot.className = `lmo-priority-indicator lmo-priority-${category.priority}`;
     priorityDot.title = `${category.priority.charAt(0).toUpperCase() + category.priority.slice(1)} Priority: ${category.type.replace('_', ' ')}`;
     
@@ -227,33 +290,26 @@ async function analyzeConversation(card) {
       cardContent.prepend(priorityDot);
     }
     
-    // Auto-archive if it's a sales message and auto-archive is enabled
-    if (category.type === 'sales' && settings.autoArchiveSales) {
-      // In a real implementation, this would use LinkedIn's API to archive the message
-      console.log(`Auto-archiving sales message from ${name}`);
-    }
-    
     return category;
   } catch (error) {
     console.error('Error analyzing conversation:', error);
-    return { priority: 'unknown', type: 'error' };
+    return { priority: 'medium', type: 'error' };
   }
 }
 
-// Categorize conversation using AI
-async function categorizeConversation(conversationData) {
-  // In a real implementation, this would call the OpenAI or Claude API
-  // For demo purposes, we'll use a simplified categorization logic
-  
+// Local fallback for message categorization
+function localCategorizeConversation(conversationData) {
   const { sender, preview, hasAttachments } = conversationData;
+  const lowercasePreview = preview.toLowerCase();
   
   // Check for job applications
   if (
-    preview.toLowerCase().includes('resume') || 
-    preview.toLowerCase().includes('cv') ||
-    preview.toLowerCase().includes('applying') ||
-    preview.toLowerCase().includes('application') ||
-    preview.toLowerCase().includes('portfolio') ||
+    lowercasePreview.includes('resume') || 
+    lowercasePreview.includes('cv') ||
+    lowercasePreview.includes('applying') ||
+    lowercasePreview.includes('application') ||
+    lowercasePreview.includes('portfolio') ||
+    lowercasePreview.includes('job') ||
     hasAttachments
   ) {
     return { priority: 'high', type: 'job_application' };
@@ -261,28 +317,41 @@ async function categorizeConversation(conversationData) {
   
   // Check for sales messages
   if (
-    preview.toLowerCase().includes('offer') ||
-    preview.toLowerCase().includes('discount') ||
-    preview.toLowerCase().includes('pricing') ||
-    preview.toLowerCase().includes('subscription') ||
-    preview.toLowerCase().includes('service') ||
-    preview.toLowerCase().includes('product')
+    lowercasePreview.includes('offer') ||
+    lowercasePreview.includes('discount') ||
+    lowercasePreview.includes('pricing') ||
+    lowercasePreview.includes('subscription') ||
+    lowercasePreview.includes('service') ||
+    lowercasePreview.includes('product') ||
+    lowercasePreview.includes('opportunity') ||
+    lowercasePreview.includes('solution')
   ) {
     return { priority: 'low', type: 'sales' };
   }
   
-  // Check for generic messages
+  // Check for generic greetings
   if (
-    preview.toLowerCase().includes('hello') ||
-    preview.toLowerCase().includes('hi there') ||
-    preview.toLowerCase().includes('how are you') ||
-    preview.toLowerCase().includes('nice to meet') ||
-    preview.toLowerCase().length < 20
+    lowercasePreview.includes('hello') ||
+    lowercasePreview.includes('hi there') ||
+    lowercasePreview.includes('how are you') ||
+    lowercasePreview.includes('nice to meet') ||
+    lowercasePreview.length < 20
   ) {
     return { priority: 'medium', type: 'generic_greeting' };
   }
   
-  // Default to medium priority
+  // Check for networking
+  if (
+    lowercasePreview.includes('connect') ||
+    lowercasePreview.includes('network') ||
+    lowercasePreview.includes('introduction') ||
+    lowercasePreview.includes('recommend') ||
+    lowercasePreview.includes('referral')
+  ) {
+    return { priority: 'medium', type: 'networking' };
+  }
+  
+  // Default to personal
   return { priority: 'medium', type: 'personal' };
 }
 
