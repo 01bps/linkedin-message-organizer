@@ -13,6 +13,10 @@
       "128": "images/icon128.png"
     }
   },
+  "options_ui": {
+    "page": "popup.html",
+    "open_in_tab": true
+  },
   "content_scripts": [
     {
       "matches": ["https://www.linkedin.com/messaging/*"],
