@@ -45,3 +45,8 @@ This extension processes all data locally in your browser. No message content is
 - Works only on LinkedIn messaging pages
 - Requires page refresh after installation
 - Some LinkedIn UI updates might temporarily affect functionality
+
+## Future Scope
+- **Optional BYOK AI Triage:** Add an opt-in setting allowing users to supply their own Gemini, OpenAI, or Claude API key for deeper intent classification and 1-line sender summaries, while keeping the local rule engine as the zero-API-call default.
+- **On-Device Browser Inference:** Explore Chrome's built-in Prompt API (Gemini Nano) or WebGPU-backed local models for zero-key, zero-cost AI classification without external data transfer.
+- **Custom Rule & Keyword Editor:** Let users define role-specific keywords and priority overrides directly from the extension popup.
