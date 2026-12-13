@@ -4,8 +4,8 @@ document.addEventListener('DOMContentLoaded', function() {
     if (result.settings) {
       // Auto moderation settings
       document.getElementById('auto-archive-sales').checked = result.settings.autoArchiveSales || false;
-      document.getElementById('auto-tag').checked = result.settings.autoTag || true;
-      document.getElementById('notify-priority').checked = result.settings.notifyPriority || true;
+      document.getElementById('auto-tag').checked = result.settings.autoTag ?? true;
+      document.getElementById('notify-priority').checked = result.settings.notifyPriority ?? true;
       
       // Spam settings
       document.getElementById('spam-threshold').value = result.settings.spamThreshold || '3';
