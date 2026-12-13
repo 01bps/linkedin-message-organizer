@@ -1,3 +1,5 @@
+importScripts('classifier.js');
+
 // Handle messages from content script and popup
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'openSettings') {
@@ -19,61 +21,3 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
   return false;
 });
-
-// Message analysis function
-function analyzeMessage(message) {
-  const { sender, preview, hasAttachments } = message;
-  const lowercasePreview = preview.toLowerCase();
-  
-  // Check for job applications
-  if (
-    lowercasePreview.includes('resume') || 
-    lowercasePreview.includes('cv') ||
-    lowercasePreview.includes('applying') ||
-    lowercasePreview.includes('application') ||
-    lowercasePreview.includes('portfolio') ||
-    lowercasePreview.includes('job') ||
-    hasAttachments
-  ) {
-    return { priority: 'high', type: 'job_application' };
-  }
-  
-  // Check for sales messages
-  if (
-    lowercasePreview.includes('offer') ||
-    lowercasePreview.includes('discount') ||
-    lowercasePreview.includes('pricing') ||
-    lowercasePreview.includes('subscription') ||
-    lowercasePreview.includes('service') ||
-    lowercasePreview.includes('product') ||
-    lowercasePreview.includes('opportunity') ||
-    lowercasePreview.includes('solution')
-  ) {
-    return { priority: 'low', type: 'sales' };
-  }
-  
-  // Check for generic greetings
-  if (
-    lowercasePreview.includes('hello') ||
-    lowercasePreview.includes('hi there') ||
-    lowercasePreview.includes('how are you') ||
-    lowercasePreview.includes('nice to meet') ||
-    lowercasePreview.length < 20
-  ) {
-    return { priority: 'low', type: 'generic_greeting' };
-  }
-  
-  // Check for networking
-  if (
-    lowercasePreview.includes('connect') ||
-    lowercasePreview.includes('network') ||
-    lowercasePreview.includes('introduction') ||
-    lowercasePreview.includes('recommend') ||
-    lowercasePreview.includes('referral')
-  ) {
-    return { priority: 'medium', type: 'networking' };
-  }
-  
-  // Default to personal
-  return { priority: 'medium', type: 'personal' };
-}

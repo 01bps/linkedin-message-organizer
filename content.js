@@ -142,32 +142,33 @@ function setupMessageObserver() {
     setTimeout(setupMessageObserver, 1000);
     return;
   }
-  
+
+  const pendingCards = new Set();
+  let debounceTimer;
+
+  function collectConversationCards(node) {
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    if (node.matches('.msg-conversation-card')) pendingCards.add(node);
+    node.querySelectorAll('.msg-conversation-card').forEach(card => pendingCards.add(card));
+  }
+
   const observer = new MutationObserver(mutations => {
     mutations.forEach(mutation => {
-      if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
-        // New conversation cards were added
-        updateConversationCounts();
-        
-        // If auto-tagging is enabled, analyze new messages
-        if (settings.autoTag) {
-          const newCards = Array.from(mutation.addedNodes).filter(
-            node => node.nodeType === 1 && 
-            (node.classList.contains('msg-conversation-card') || 
-             node.querySelector('.msg-conversation-card'))
-          );
-          
-          newCards.forEach(card => {
-            // If we found a container, look for the card inside
-            if (!card.classList.contains('msg-conversation-card')) {
-              card = card.querySelector('.msg-conversation-card');
-              if (!card) return;
-            }
-            analyzeConversation(card);
-          });
-        }
-      }
+      mutation.addedNodes.forEach(collectConversationCards);
     });
+
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      updateConversationCounts();
+
+      if (settings.autoTag) {
+        pendingCards.forEach(card => {
+          if (card.isConnected) analyzeConversation(card);
+        });
+      }
+
+      pendingCards.clear();
+    }, 150);
   });
   
   observer.observe(conversationList, { childList: true, subtree: true });
@@ -228,7 +229,7 @@ async function analyzeConversation(card) {
       hasAttachments: card.querySelector('.msg-conversation-card__message-attachment-icon') !== null
     };
     
-    // Analyze the conversation locally
+    // Ask the service worker to classify, with the shared classifier as fallback.
     let category;
     
     try {
@@ -240,15 +241,15 @@ async function analyzeConversation(card) {
             if (response) {
               resolve(response);
             } else {
-              console.log('Using local categorization due to error:', chrome.runtime.lastError);
-              resolve(localCategorizeConversation(conversationData));
+              console.log('Using shared local classifier due to error:', chrome.runtime.lastError);
+              resolve(analyzeMessage(conversationData));
             }
           }
         );
       });
     } catch (error) {
-      console.log('Error communicating with background script, using local categorization');
-      category = localCategorizeConversation(conversationData);
+      console.log('Error communicating with background script, using shared local classifier');
+      category = analyzeMessage(conversationData);
     }
     
     // Apply tag to the conversation card
@@ -277,64 +278,6 @@ async function analyzeConversation(card) {
     console.error('Error analyzing conversation:', error);
     return { priority: 'medium', type: 'error' };
   }
-}
-
-// Local fallback for message categorization
-function localCategorizeConversation(conversationData) {
-  const { sender, preview, hasAttachments } = conversationData;
-  const lowercasePreview = preview.toLowerCase();
-  
-  // Check for job applications
-  if (
-    lowercasePreview.includes('resume') || 
-    lowercasePreview.includes('cv') ||
-    lowercasePreview.includes('applying') ||
-    lowercasePreview.includes('application') ||
-    lowercasePreview.includes('portfolio') ||
-    lowercasePreview.includes('job') ||
-    hasAttachments
-  ) {
-    return { priority: 'high', type: 'job_application' };
-  }
-  
-  // Check for sales messages
-  if (
-    lowercasePreview.includes('offer') ||
-    lowercasePreview.includes('discount') ||
-    lowercasePreview.includes('pricing') ||
-    lowercasePreview.includes('subscription') ||
-    lowercasePreview.includes('service') ||
-    lowercasePreview.includes('product') ||
-    lowercasePreview.includes('opportunity') ||
-    lowercasePreview.includes('solution')
-  ) {
-    return { priority: 'low', type: 'sales' };
-  }
-  
-  // Check for generic greetings
-  if (
-    lowercasePreview.includes('hello') ||
-    lowercasePreview.includes('hi there') ||
-    lowercasePreview.includes('how are you') ||
-    lowercasePreview.includes('nice to meet') ||
-    lowercasePreview.length < 20
-  ) {
-    return { priority: 'low', type: 'generic_greeting' };
-  }
-  
-  // Check for networking
-  if (
-    lowercasePreview.includes('connect') ||
-    lowercasePreview.includes('network') ||
-    lowercasePreview.includes('introduction') ||
-    lowercasePreview.includes('recommend') ||
-    lowercasePreview.includes('referral')
-  ) {
-    return { priority: 'medium', type: 'networking' };
-  }
-  
-  // Default to personal
-  return { priority: 'medium', type: 'personal' };
 }
 
 // Filter messages based on selected category
