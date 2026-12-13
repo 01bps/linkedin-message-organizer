@@ -12,19 +12,22 @@ LinkedIn Message Organizer is a Chrome extension that automatically categorizes 
 - **Customizable Settings**: Enable or disable automatic message tagging
 
 ## Priority Categories
-1. **Green**: Job applications, hiring and recruiting, HR, software roles, personal chats, networking, shared posts, and generic greetings
+Classification follows an intent-based rule order (`Clear Sales Pitch → Red`, `Genuine Professional Value → Green`, `Default / Ambiguous → Yellow`) using local preview-text analysis:
 
-2. **Yellow**: Reserved for messages that could not be analyzed
+1. **Green (High Priority):** Genuine professional connections—thoughtful introductions, referrals, partnership/collaboration proposals, industry insights, and relevant opportunities.
+2. **Yellow (Medium Priority):** Job applications, generic or personal messages, unclear requests, and ambiguous threads that rules cannot confidently classify.
+3. **Red (Low Priority):** Unsolicited selling or promotion—ads, product/service pitches, agency/lead-gen offers, demo requests, and pricing/discount campaigns.
 
-3. **Red**: Explicit sales, advertising, and marketing promotions, such as pricing, discounts, product pitches, or demo requests
+*Note: Rules evaluate visible message preview text locally; ambiguous previews intentionally default to Yellow rather than guessing.*
 
 Classification is rule-based and uses message preview text, so some messages may be miscategorized. Sender industry cannot be confirmed unless it is mentioned in the message.
 
 ## Technical Implementation
-- **No API Keys Required**: Works completely offline
-- **Native Classification**: Uses keyword detection to categorize messages
-- **Real-time Updates**: MutationObserver watches for new messages
-- **Persistent Settings**: User preferences stored in Chrome storage
+- **Privacy-First & Offline:** Zero external API calls or API keys required; all triage runs locally in the browser.
+- **Unified Rule-Based Classifier:** Single intent-classification engine shared across the extension with batched asynchronous scanning.
+- **Real-Time SPA Support:** Debounced `MutationObserver` handles LinkedIn's dynamically loaded messaging DOM cleanly.
+- **Persistent Settings:** User preferences stored via `chrome.storage.local` with Manifest V3 service-worker message passing.
+
 
 ## Requirements
 - Google Chrome browser
@@ -33,7 +36,7 @@ Classification is rule-based and uses message preview text, so some messages may
 Note: This extension would be on the Chrome Web Store, but Google charges ₹417 ($5.00) for developer registration, and my wallet currently thinks that's a luxury expense. Until my financial planning catches up with my technical skills, please follow the manual installation guide in SETUP.md.
 
 ## Installation
-See [SETUP.md](SETUP.md) for installation instructions.
+Distributed via GitHub for quick local installation—see [SETUP.md](SETUP.md) for the 30-second **Load Unpacked** guide.
 
 ## Privacy
 This extension processes all data locally in your browser. No message content is sent to any external servers.
