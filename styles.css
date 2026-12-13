@@ -45,8 +45,40 @@
   }
   
   .lmo-filter-icon {
+    display: inline-flex;
+    flex: 0 0 16px;
+    height: 16px;
     margin-right: 8px;
-    font-size: 14px;
+    color: #5f6b73;
+  }
+
+  .lmo-filter-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+  }
+
+  .lmo-priority-high {
+    color: #2f9e44;
+  }
+
+  .lmo-priority-medium {
+    color: #e0a800;
+  }
+
+  .lmo-priority-low {
+    color: #d64545;
+  }
+
+  .lmo-priority-high svg,
+  .lmo-priority-medium svg,
+  .lmo-priority-low svg {
+    fill: currentColor;
+    stroke: none;
   }
   
   .lmo-filter-text {

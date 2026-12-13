@@ -82,32 +82,32 @@ function injectUI(messagesContainer) {
     </div>
     <div class="lmo-filters">
       <div class="lmo-filter-item active" data-filter="all">
-        <span class="lmo-filter-icon">📥</span>
+        <span class="lmo-filter-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M2 3.5h12v9H2zM2 8h3l1.5 2h3L11 8h3" /></svg></span>
         <span class="lmo-filter-text">All Messages</span>
         <span class="lmo-count">${getMessageCount()}</span>
       </div>
       <div class="lmo-filter-item" data-filter="high">
-        <span class="lmo-filter-icon">🟢</span>
+        <span class="lmo-filter-icon lmo-priority-high" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="8" cy="8" r="5" /></svg></span>
         <span class="lmo-filter-text">High Priority</span>
         <span class="lmo-count">0</span>
       </div>
       <div class="lmo-filter-item" data-filter="medium">
-        <span class="lmo-filter-icon">🟡</span>
+        <span class="lmo-filter-icon lmo-priority-medium" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="8" cy="8" r="5" /></svg></span>
         <span class="lmo-filter-text">Medium Priority</span>
         <span class="lmo-count">0</span>
       </div>
       <div class="lmo-filter-item" data-filter="low">
-        <span class="lmo-filter-icon">🔴</span>
+        <span class="lmo-filter-icon lmo-priority-low" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><circle cx="8" cy="8" r="5" /></svg></span>
         <span class="lmo-filter-text">Low Priority</span>
         <span class="lmo-count">0</span>
       </div>
       <div class="lmo-filter-item" data-filter="job">
-        <span class="lmo-filter-icon">📄</span>
+        <span class="lmo-filter-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 1.5h5l3 3v10H4zM9 1.5v3h3M6 8h4M6 10.5h4" /></svg></span>
         <span class="lmo-filter-text">Job Applications</span>
         <span class="lmo-count">0</span>
       </div>
       <div class="lmo-filter-item" data-filter="sales">
-        <span class="lmo-filter-icon">🛒</span>
+        <span class="lmo-filter-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M1.5 2h2l1.6 8h7.5l1.5-5.5H4M6 13.5h.01M11.5 13.5h.01" /></svg></span>
         <span class="lmo-filter-text">Sales Messages</span>
         <span class="lmo-count">0</span>
       </div>
