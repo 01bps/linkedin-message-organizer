@@ -60,7 +60,7 @@ function analyzeMessage(message) {
     lowercasePreview.includes('nice to meet') ||
     lowercasePreview.length < 20
   ) {
-    return { priority: 'medium', type: 'generic_greeting' };
+    return { priority: 'low', type: 'generic_greeting' };
   }
   
   // Check for networking

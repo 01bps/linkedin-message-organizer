@@ -9,7 +9,7 @@ LinkedIn Message Organizer is a Chrome extension that automatically categorizes 
 - **Priority Indicators**: Color-coded dots show message priority at a glance
 - **Category Filters**: Quickly filter messages by type (Job Applications, Sales Messages, etc.)
 - **Local Processing**: All message analysis happens on your device without sending data externally
-- **Customizable Settings**: Configure auto-tagging, notifications, and more
+- **Customizable Settings**: Enable or disable automatic message tagging
 
 ## Priority Categories
 1. **High Priority** (Green)

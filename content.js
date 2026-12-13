@@ -29,25 +29,7 @@ function loadSettings() {
 // Default settings
 function getDefaultSettings() {
   return {
-    categories: {
-      high: {
-        enabled: true,
-        types: ['job_application', 'has_attachments', 'contains_resume']
-      },
-      medium: {
-        enabled: true,
-        types: ['networking', 'personal']
-      },
-      low: {
-        enabled: true,
-        types: ['sales', 'generic_greeting']
-      }
-    },
-    autoArchiveSales: false,
-    autoTag: true,
-    notifyPriority: true,
-    spamThreshold: 3,
-    autoRemoveSpam: false
+    autoTag: true
   };
 }
 
@@ -337,7 +319,7 @@ function localCategorizeConversation(conversationData) {
     lowercasePreview.includes('nice to meet') ||
     lowercasePreview.length < 20
   ) {
-    return { priority: 'medium', type: 'generic_greeting' };
+    return { priority: 'low', type: 'generic_greeting' };
   }
   
   // Check for networking

@@ -46,7 +46,7 @@
 5. **Configure Settings**
    - Click the extension icon in Chrome toolbar to open settings popup
    - Or click "Settings" button in the sidebar
-   - Configure auto-tagging, notifications, and other preferences
+   - Enable or disable automatic message tagging
 
 ## Troubleshooting
 
