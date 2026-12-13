@@ -12,11 +12,11 @@ LinkedIn Message Organizer is a Chrome extension that automatically categorizes 
 - **Customizable Settings**: Enable or disable automatic message tagging
 
 ## Priority Categories
-1. **High Priority** (Green): Job applications, hiring and recruiting, HR, and explicit software-industry roles
+1. **Green**: Job applications, hiring and recruiting, HR, software roles, personal chats, networking, shared posts, and generic greetings
 
-2. **Medium Priority** (Yellow): Personal chats, networking, shared posts, generic greetings, and unclear messages
+2. **Yellow**: Reserved for messages that could not be analyzed
 
-3. **Low Priority** (Red): Clear sales pitches and marketing promotions, such as pricing, discounts, product pitches, or demo requests
+3. **Red**: Explicit sales, advertising, and marketing promotions, such as pricing, discounts, product pitches, or demo requests
 
 Classification is rule-based and uses message preview text, so some messages may be miscategorized. Sender industry cannot be confirmed unless it is mentioned in the message.
 
